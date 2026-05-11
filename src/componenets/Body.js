@@ -1,113 +1,112 @@
-import RestuarantCard from "./RestuarantCard";
-import { resCardObj } from "../utils/mockdata.js";
-import { useState, useEffect } from "react";
+import MovieCard from "./RestuarantCard";
+import { moviesData } from "../utils/mockdata.js";
+import { useState } from "react";
 import Shimmer from "./Shimmer";
 
 const Body = () => {
-  const [listOfRestaurants, setListOfRestraunts] = useState([]);
-
-  const [filteredRestaurant, setFilteredRestaurant] = useState([]);
-
+  const [allMovies] = useState(moviesData);
+  const [filteredMovies, setFilteredMovies] = useState(moviesData);
   const [searchText, setSearchText] = useState("");
+  const [activeFilter, setActiveFilter] = useState("all");
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    const data = await fetch(
-      "https://www.swiggy.com/dapi/restaurants/list/v5?lat=17.385044&lng=78.486671&is-seo-homepage-enabled=true&page_type=DESKTOP_WEB_LISTING"
-    );
-
-    const jsonObj = await data.json();
-    //console.log(jsonObj);
-
-    setListOfRestraunts(
-      jsonObj?.data?.cards[2]?.card?.card?.gridElements.infoWithStyle
-        .restaurants
-    );
-    setFilteredRestaurant(
-      jsonObj?.data?.cards[2]?.card?.card?.gridElements.infoWithStyle
-        .restaurants
-    );
+  const applyFilter = (filter) => {
+    setActiveFilter(filter);
+    setSearchText("");
+    if (filter === "all") {
+      setFilteredMovies(allMovies);
+    } else if (filter === "top_rated") {
+      setFilteredMovies(allMovies.filter((m) => m.rating >= 8.5));
+    } else if (filter === "by_rating") {
+      setFilteredMovies([...allMovies].sort((a, b) => b.rating - a.rating));
+    } else if (filter === "by_year") {
+      setFilteredMovies([...allMovies].sort((a, b) => b.year - a.year));
+    }
   };
 
-  return listOfRestaurants.length === 0 ? (
+  const handleSearch = () => {
+    const text = searchText.toLowerCase().trim();
+    if (!text) {
+      setFilteredMovies(allMovies);
+      setActiveFilter("all");
+      return;
+    }
+    const results = allMovies.filter(
+      (m) =>
+        m.title.toLowerCase().includes(text) ||
+        m.genres.some((g) => g.toLowerCase().includes(text))
+    );
+    setFilteredMovies(results);
+    setActiveFilter("all");
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") handleSearch();
+  };
+
+  return allMovies.length === 0 ? (
     <Shimmer />
   ) : (
     <div className="body">
-      <div className="filter">
+
+      <div className="search-section">
         <div className="search">
           <input
             type="text"
             className="search-box"
+            placeholder="Search movies..."
             value={searchText}
-            onChange={(e) => {
-              //setSearchText(e.target.value);
-              searchText = e.target.value;
-              console.log("Typing search");
-            }}
+            onChange={(e) => setSearchText(e.target.value)}
+            onKeyDown={handleKeyDown}
           />
-          <button
-            onClick={() => {
-              // Filter the restraunt cards and update the UI
-              // searchText
-              console.log(searchText);
-
-              const filteredRestaurant = listOfRestaurants.filter((res) =>
-                res.info.name.toLowerCase().includes(searchText.toLowerCase())
-              );
-
-              setFilteredRestaurant(filteredRestaurant);
-            }}
-          >
-            Search
-          </button>
+          <button onClick={handleSearch}>Search</button>
         </div>
+      </div>
+
+      <div className="filter-section">
         <button
-          className="filter-btn"
-          onClick={() => {
-            const filteredList = listOfRestaurants.filter(
-              (res) => res.info.avgRating > 4
-            );
-            setListOfRestraunt(filteredList);
-          }}
+          className={`filter-btn ${activeFilter === "all" ? "active" : ""}`}
+          onClick={() => applyFilter("all")}
         >
-          Top Rated Restaurants
+          All
+        </button>
+        <button
+          className={`filter-btn ${activeFilter === "top_rated" ? "active" : ""}`}
+          onClick={() => applyFilter("top_rated")}
+        >
+          Top Rated
+        </button>
+        <button
+          className={`filter-btn ${activeFilter === "by_rating" ? "active" : ""}`}
+          onClick={() => applyFilter("by_rating")}
+        >
+          Sort by Rating
+        </button>
+        <button
+          className={`filter-btn ${activeFilter === "by_year" ? "active" : ""}`}
+          onClick={() => applyFilter("by_year")}
+        >
+          Newest First
         </button>
       </div>
-      <div className="res-container">
-        {filteredRestaurant.map((restaurant) => (
-          <RestuarantCard key={restaurant.info.id} resInfo={restaurant} />
-        ))}
-      </div>
+
+      <p className="results-count">
+        Showing {filteredMovies.length} movie{filteredMovies.length !== 1 ? "s" : ""}
+      </p>
+
+      {filteredMovies.length === 0 ? (
+        <div className="no-results">
+          <h2>No results for "{searchText}"</h2>
+          <button onClick={() => applyFilter("all")}>Show all movies</button>
+        </div>
+      ) : (
+        <div className="movie-container">
+          {filteredMovies.map((movie) => (
+            <MovieCard key={movie.id} movie={movie} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
 
 export default Body;
-
-/*
-const Body = () => {
-  var searchTxt = "";
-  return (
-    <>
-      <div className="serchbar-container">
-        <input
-          id="searchTxt"
-          type="text"
-          className="search-input"
-          placeholder="Search"
-          value={searchTxt}
-          onChange={(e) => {
-            var temp = document.getElementById("searchTxt").value;
-            searchTxt = searchTxt + temp;
-            console.log(searchTxt);
-          }}
-        />
-        <button className="search-btn">Search</button>
-      </div>
-    </>
-  );
-}
-*/

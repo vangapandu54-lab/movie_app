@@ -21,6 +21,10 @@ const appRouter = createBrowserRouter([
     element: <AppRoot />,
     children: [
       {
+        path: "/",
+        element: <Body />,
+      },
+      {
         path: "/home",
         element: <Body />,
       },

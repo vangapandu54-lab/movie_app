@@ -1,3 +1,3 @@
-export const APP_LOGO = 'https://image.similarpng.com/very-thumbnail/2021/09/Good-food-logo-design-on-transparent-background-PNG.png';
+export const APP_LOGO = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Movie_icon.svg/240px-Movie_icon.svg.png";
 
-export const RES_IMG = "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_660/";
+export const APP_NAME = "🎬 MovieZone";
